@@ -44,7 +44,6 @@ import com.bjunicom.iptv.network.TransportRouteCache;
 import com.bjunicom.iptv.player.MeasureHelper;
 import com.bjunicom.iptv.repository.ChannelRepository;
 import com.bjunicom.iptv.report.ChannelListShareManager;
-import com.bjunicom.iptv.report.DataReportManager;
 import com.bjunicom.iptv.ui.adapter.CategoryAdapter;
 import com.bjunicom.iptv.ui.adapter.ChannelAdapter;
 import com.bjunicom.iptv.update.AppUpdateManager;
@@ -292,7 +291,6 @@ public class MainActivity extends AppCompatActivity {
 
         handleIncomingM3uIntent(getIntent());
         AppUpdateManager.getInstance(this).checkForUpdatesOnStartup(this);
-        DataReportManager.getInstance(this).reportDeviceProfileInitOnStartup();
         ChannelListShareManager.getInstance(this).fetchUploadedChannelListsAsync(null);
     }
 
@@ -986,7 +984,6 @@ public class MainActivity extends AppCompatActivity {
         fallbackToLocalProxyAttempted = false;
         settings.setLastChannelUrl(channel.getRawUrl());
         channelAdapter.setCurrentPlayingUrl(channel.getRawUrl());
-        DataReportManager.getInstance(this).onChannelPlaybackStarted(channel);
 
         int localProxyPort = -1;
         if (getApplication() instanceof IptvApplication) {
@@ -2762,8 +2759,6 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         videoView.resumePlayback(!isPlaybackPaused);
         AppUpdateManager.getInstance(this).attachActivity(this);
-        DataReportManager.getInstance(this).reportDeviceProfileInitOnStartup();
-        DataReportManager.getInstance(this).onChannelPlaybackResumed(currentChannel);
         if (categoryAdapter != null) {
             categoryAdapter.setCategories(repository.getCategoryGroups());
         }
@@ -2776,7 +2771,6 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onPause() {
-        DataReportManager.getInstance(this).onChannelPlaybackPaused();
         mainHandler.removeCallbacks(telemetryTickRunnable);
         if (videoView != null) {
             videoView.stopOffscreenPlayers();
@@ -2794,7 +2788,6 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        DataReportManager.getInstance(this).onAppExit();
         if (repository != null) {
             repository.removeOnChannelsChangedListener(channelsChangedListener);
         }

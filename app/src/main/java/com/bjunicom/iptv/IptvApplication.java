@@ -11,7 +11,6 @@ import android.util.Log;
 
 import com.bjunicom.iptv.network.LocalMulticastProxyServer;
 import com.bjunicom.iptv.network.TransportRouteCache;
-import com.bjunicom.iptv.report.DataReportManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -35,7 +34,6 @@ public class IptvApplication extends Application {
     private final ConnectivityManager.NetworkCallback networkCallback = new ConnectivityManager.NetworkCallback() {
         @Override public void onAvailable(Network network) {
             TransportRouteCache.clear();
-            DataReportManager.getInstance(IptvApplication.this).reportDeviceProfileInitOnStartup();
         }
         @Override public void onLost(Network network) { TransportRouteCache.clear(); }
         @Override public void onLinkPropertiesChanged(Network network, LinkProperties properties) {
@@ -66,7 +64,6 @@ public class IptvApplication extends Application {
                 Log.w(TAG, "Cannot observe network changes", error);
             }
         }
-        DataReportManager.getInstance(this).reportDeviceProfileInitOnStartup();
     }
 
     private void installCrashRecorder() {
@@ -118,7 +115,6 @@ public class IptvApplication extends Application {
 
     @Override
     public void onTerminate() {
-        DataReportManager.getInstance(this).onAppExit();
         if (connectivityManager != null) {
             try { connectivityManager.unregisterNetworkCallback(networkCallback); }
             catch (RuntimeException ignored) {}

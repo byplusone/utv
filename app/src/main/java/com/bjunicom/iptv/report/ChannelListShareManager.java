@@ -796,8 +796,6 @@ public class ChannelListShareManager {
         int resolvedCount = channelCount > 0
                 ? channelCount
                 : M3uParser.parseString(m3uContent).size();
-        String deviceId = DataReportManager.getInstance(appContext).getOrCreateDeviceId();
-
         UploadResponse uploadResp;
         try {
             byte[] bytes = m3uContent.getBytes(StandardCharsets.UTF_8);
@@ -806,8 +804,7 @@ public class ChannelListShareManager {
                         this.uploadEndpointUrl,
                         settings,
                         is,
-                        resolvedCount,
-                        deviceId
+                        resolvedCount
                 );
             }
             this.lastUploadResponse = uploadResp;
@@ -903,7 +900,7 @@ public class ChannelListShareManager {
             conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setUseCaches(false);
             conn.setRequestProperty("Accept", "application/json");
-            conn.setRequestProperty("User-Agent", DataReportManager.buildUserAgent());
+            conn.setRequestProperty("User-Agent", "uTV");
 
             int statusCode = conn.getResponseCode();
             InputStream stream = (statusCode >= 200 && statusCode < 400)
@@ -940,8 +937,7 @@ public class ChannelListShareManager {
     public static UploadResponse executeUploadRequest(@NonNull String targetUploadUrl,
                                                       @NonNull UploadSettings settings,
                                                       @NonNull InputStream m3uStream,
-                                                      int channelCount,
-                                                      @Nullable String deviceId) throws IOException {
+                                                      int channelCount) throws IOException {
         String boundary = "----uTVBoundary" + UUID.randomUUID().toString().replace("-", "");
         String lineEnd = "\r\n";
         String twoHyphens = "--";
@@ -955,9 +951,6 @@ public class ChannelListShareManager {
         writeFormField(dos, boundary, "isp_type", settings.ispType);
         writeFormField(dos, boundary, "channel_type", settings.channelType);
         writeFormField(dos, boundary, "channel_count", String.valueOf(Math.max(0, channelCount)));
-        if (!TextUtils.isEmpty(deviceId)) {
-            writeFormField(dos, boundary, "device_id", deviceId);
-        }
         String desc = !TextUtils.isEmpty(settings.description)
                 ? settings.description
                 : String.format(Locale.US, "%s-%s-%s-%s",
@@ -996,7 +989,7 @@ public class ChannelListShareManager {
             conn.setUseCaches(false);
             conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
             conn.setRequestProperty("Accept", "application/json");
-            conn.setRequestProperty("User-Agent", DataReportManager.buildUserAgent());
+            conn.setRequestProperty("User-Agent", "uTV");
             conn.setFixedLengthStreamingMode(payloadBytes.length);
 
             conn.getOutputStream().write(payloadBytes);
@@ -1139,7 +1132,7 @@ public class ChannelListShareManager {
             conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setUseCaches(false);
             conn.setRequestProperty("Accept", "application/json");
-            conn.setRequestProperty("User-Agent", DataReportManager.buildUserAgent());
+            conn.setRequestProperty("User-Agent", "uTV");
 
             int statusCode = conn.getResponseCode();
             InputStream stream = (statusCode >= 200 && statusCode < 400)
@@ -1190,7 +1183,7 @@ public class ChannelListShareManager {
             conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setUseCaches(false);
             conn.setRequestProperty("Accept", "application/json");
-            conn.setRequestProperty("User-Agent", DataReportManager.buildUserAgent());
+            conn.setRequestProperty("User-Agent", "uTV");
 
             int statusCode = conn.getResponseCode();
             InputStream stream = (statusCode >= 200 && statusCode < 400)
