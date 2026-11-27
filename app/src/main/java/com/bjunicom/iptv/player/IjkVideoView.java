@@ -236,6 +236,7 @@ public class IjkVideoView extends FrameLayout {
 
     private int mCurrentState = STATE_IDLE;
     private int mTargetState = STATE_IDLE;
+    private boolean mPlaybackSuspended;
 
     private IRenderView.ISurfaceHolder mSurfaceHolder = null;
     private IMediaPlayer mMediaPlayer = null;
@@ -615,6 +616,22 @@ public class IjkVideoView extends FrameLayout {
         setBackgroundChannelPath(null, null);
     }
 
+    public void suspendPlayback() {
+        mPlaybackSuspended = true;
+        mPendingBackgroundUri = null;
+        mPendingBackgroundRawUrl = null;
+        stopPlayback();
+    }
+
+    public void resumePlayback(boolean playWhenReady) {
+        if (!mPlaybackSuspended) {
+            return;
+        }
+        mPlaybackSuspended = false;
+        mTargetState = playWhenReady ? STATE_PLAYING : STATE_PAUSED;
+        openVideo();
+    }
+
     public void stopPlayback() {
         releaseAllSlots(true);
     }
@@ -625,7 +642,7 @@ public class IjkVideoView extends FrameLayout {
      * - 切台时直接在 mActiveSlot 中复用当前播放器实例加载新频道流。
      */
     private void openVideo() {
-        if (mUri == null) {
+        if (mPlaybackSuspended || mUri == null) {
             return;
         }
         int playerType = getEffectivePlayerType();
@@ -1456,6 +1473,9 @@ public class IjkVideoView extends FrameLayout {
     }
 
     public void start() {
+        if (mPlaybackSuspended) {
+            return;
+        }
         boolean wasPaused = mDecoderPaused || mFallbackFrameBuffer.isPaused();
         mDecoderPaused = false;
         if (wasPaused && getUtvPlayer() == null) {
@@ -1834,6 +1854,9 @@ public class IjkVideoView extends FrameLayout {
     }
 
     public void checkAndStartHwAudioIfNeeded() {
+        if (mPlaybackSuspended || mTargetState == STATE_PAUSED) {
+            return;
+        }
         try {
             IMediaPlayer mp = unwrapIjkMediaPlayer();
             if (mp instanceof IjkMediaPlayer) {

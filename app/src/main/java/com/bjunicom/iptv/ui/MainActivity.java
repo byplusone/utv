@@ -2272,6 +2272,8 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(this, "再按一次返回键退出 uTV", Toast.LENGTH_SHORT).show();
                     return true;
                 }
+                finish();
+                return true;
             }
         } else if (event.getAction() == KeyEvent.ACTION_UP) {
             int keyCode = event.getKeyCode();
@@ -2758,6 +2760,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        videoView.resumePlayback(!isPlaybackPaused);
         AppUpdateManager.getInstance(this).attachActivity(this);
         DataReportManager.getInstance(this).reportDeviceProfileInitOnStartup();
         DataReportManager.getInstance(this).onChannelPlaybackResumed(currentChannel);
@@ -2779,6 +2782,14 @@ public class MainActivity extends AppCompatActivity {
             videoView.stopOffscreenPlayers();
         }
         super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        if (videoView != null) {
+            videoView.suspendPlayback();
+        }
+        super.onStop();
     }
 
     @Override
